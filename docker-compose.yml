@@ -70,6 +70,8 @@ services:
       - "3000:3000"
     environment:
       PORT: 3000
+      FASTAPI_INTERNAL_URL: http://fastapi_service:8000/health
+      PHP_INTERNAL_URL: http://php_service:80
     networks:
       - app-network
 
@@ -79,6 +81,19 @@ services:
     restart: unless-stopped
     ports:
       - "8081:80"
+    networks:
+      - app-network
+
+  frontend_service:
+    build: ./admin
+    container_name: frontend_service
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    depends_on:
+      - fastapi_service
+      - express_service
+      - php_service
     networks:
       - app-network
 

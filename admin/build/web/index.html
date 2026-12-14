@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P-009 Network Status Dashboard | Frontend · Backend · Database</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.25rem 3rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .pill.ok {
+      color: var(--green);
+      background: var(--green-bg);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .pill.err {
+      color: var(--red);
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .pill.loading {
+      color: var(--amber);
+      background: var(--amber-bg);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .flow-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .flow-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .timestamp {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin-top: 0.15rem;
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 0.4rem;
+      font-size: 0.88rem;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+      padding-bottom: 0.3rem;
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .meta-key {
+      color: var(--muted);
+    }
+
+    .meta-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 190px;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 0.25rem;
+    }
+
+    .latency {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Docker Multi-Service Network Dashboard</h1>
+        <p>P-007 (Database) · P-008 (Backend) · P-009 (Frontend ↔ Backend ↔ Database on <code>app-network</code>)</p>
+      </div>
+      <div class="controls">
+        <span id="overall-badge" class="pill loading"><span class="dot"></span>Checking stack...</span>
+        <button id="refresh-all-btn" type="button">Refresh All</button>
+      </div>
+    </header>
+
+    <section class="flow-banner" aria-label="Network Topology">
+      <div class="flow-steps">
+        <span class="flow-node">
+          <span class="dot" style="color: var(--green);"></span>
+          Frontend (Nginx :8082)
+        </span>
+        <span class="arrow">→</span>
+        <span id="flow-backends" class="flow-node">
+          <span class="dot" style="color: var(--amber);"></span>
+          Backends (FastAPI · Express · PHP)
+        </span>
+        <span class="arrow">→</span>
+        <span id="flow-databases" class="flow-node">
+          <span class="dot" style="color: var(--amber);"></span>
+          Databases (PostgreSQL · MongoDB)
+        </span>
+      </div>
+      <span id="last-updated" class="timestamp">Last checked: —</span>
+    </section>
+
+    <div class="section-title">Backend Services (app-network)</div>
+    <section class="grid">
+      <article class="card" id="card-fastapi">
+        <div class="card-header">
+          <div>
+            <div class="card-title">FastAPI Service</div>
+            <div class="card-sub">http://localhost:8000/health</div>
+          </div>
+          <span id="badge-fastapi" class="pill loading"><span class="dot"></span>Checking</span>
+        </div>
+        <div class="meta-list">
+          <div class="meta-row"><span class="meta-key">Container</span><span class="meta-val">fastapi_service</span></div>
+          <div class="meta-row"><span class="meta-key">PostgreSQL</span><span id="fastapi-pg" class="meta-val">—</span></div>
+          <div class="meta-row"><span class="meta-key">MongoDB</span><span id="fastapi-mongo" class="meta-val">—</span></div>
+        </div>
+        <pre id="raw-fastapi">Waiting for response...</pre>
+        <div class="card-actions">
+          <span id="latency-fastapi" class="latency">—</span>
+          <button class="secondary" type="button" onclick="checkFastAPI()">Test FastAPI</button>
+        </div>
+      </article>
+
+      <article class="card" id="card-express">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Express Service</div>
+            <div class="card-sub">http://localhost:3000</div>
+          </div>
+          <span id="badge-express" class="pill loading"><span class="dot"></span>Checking</span>
+        </div>
+        <div class="meta-list">
+          <div class="meta-row"><span class="meta-key">Container</span><span class="meta-val">express_service</span></div>
+          <div class="meta-row"><span class="meta-key">→ fastapi_service</span><span id="express-fastapi" class="meta-val">—</span></div>
+          <div class="meta-row"><span class="meta-key">→ php_service</span><span id="express-php" class="meta-val">—</span></div>
+        </div>
+        <pre id="raw-express">Waiting for response...</pre>
+        <div class="card-actions">
+          <span id="latency-express" class="latency">—</span>
+          <button class="secondary" type="button" onclick="checkExpress()">Test Express</button>
+        </div>
+      </article>
+
+      <article class="card" id="card-php">
+        <div class="card-header">
+          <div>
+            <div class="card-title">PHP Service</div>
+            <div class="card-sub">http://localhost:8081</div>
+          </div>
+          <span id="badge-php" class="pill loading"><span class="dot"></span>Checking</span>
+        </div>
+        <div class="meta-list">
+          <div class="meta-row"><span class="meta-key">Container</span><span class="meta-val">php_service</span></div>
+          <div class="meta-row"><span class="meta-key">PHP Version</span><span id="php-version" class="meta-val">—</span></div>
+          <div class="meta-row"><span class="meta-key">Network</span><span id="php-network" class="meta-val">—</span></div>
+        </div>
+        <pre id="raw-php">Waiting for response...</pre>
+        <div class="card-actions">
+          <span id="latency-php" class="latency">—</span>
+          <button class="secondary" type="button" onclick="checkPHP()">Test PHP</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-title">Database Services (Verified via FastAPI on app-network)</div>
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">PostgreSQL Database</div>
+            <div class="card-sub">postgres_db:5432</div>
+          </div>
+          <span id="badge-postgres" class="pill loading"><span class="dot"></span>Checking</span>
+        </div>
+        <div class="meta-list">
+          <div class="meta-row"><span class="meta-key">Host</span><span id="pg-host" class="meta-val">postgres_db</span></div>
+          <div class="meta-row"><span class="meta-key">Port</span><span id="pg-port" class="meta-val">5432</span></div>
+          <div class="meta-row"><span class="meta-key">Database</span><span id="pg-db" class="meta-val">—</span></div>
+          <div class="meta-row"><span class="meta-key">Connection</span><span id="pg-conn" class="meta-val">—</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">MongoDB Database</div>
+            <div class="card-sub">mongo_db:27017</div>
+          </div>
+          <span id="badge-mongo" class="pill loading"><span class="dot"></span>Checking</span>
+        </div>
+        <div class="meta-list">
+          <div class="meta-row"><span class="meta-key">Host</span><span id="mongo-host" class="meta-val">mongo_db</span></div>
+          <div class="meta-row"><span class="meta-key">Port</span><span id="mongo-port" class="meta-val">27017</span></div>
+          <div class="meta-row"><span class="meta-key">Auth Source</span><span id="mongo-auth" class="meta-val">admin</span></div>
+          <div class="meta-row"><span class="meta-key">Connection</span><span id="mongo-conn" class="meta-val">—</span></div>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      Served by <code>frontend_service</code> (Nginx) on port <code>8082</code> · Bridge Network: <code>app-network</code>
+    </footer>
+  </div>
+
+  <script>
+    const ENDPOINTS = {
+      fastapi: "http://localhost:8000/health",
+      express: "http://localhost:3000/",
+      php: "http://localhost:8081/",
+    };
+
+    const state = {
+      fastapi: false,
+      express: false,
+      php: false,
+      postgres: false,
+      mongo: false,
+    };
+
+    function setBadge(id, status, label) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = "pill " + status;
+      el.innerHTML = '<span class="dot"></span>' + label;
+    }
+
+    function setFlowNode(id, ok) {
+      const node = document.getElementById(id);
+      if (!node) return;
+      const dot = node.querySelector(".dot");
+      if (dot) {
+        dot.style.color = ok ? "var(--green)" : "var(--red)";
+      }
+    }
+
+    function updateSummary() {
+      const backendsOk = state.fastapi && state.express && state.php;
+      const databasesOk = state.postgres && state.mongo;
+      const allOk = backendsOk && databasesOk;
+
+      setFlowNode("flow-backends", backendsOk);
+      setFlowNode("flow-databases", databasesOk);
+
+      if (allOk) {
+        setBadge("overall-badge", "ok", "All 6 Services Healthy");
+      } else {
+        const upCount = [
+          true, // frontend is serving this page
+          state.fastapi,
+          state.express,
+          state.php,
+          state.postgres,
+          state.mongo,
+        ].filter(Boolean).length;
+        setBadge("overall-badge", "err", `${upCount}/6 Services Connected`);
+      }
+
+      document.getElementById("last-updated").textContent =
+        "Last checked: " + new Date().toLocaleTimeString();
+    }
+
+    async function fetchJson(url) {
+      const started = performance.now();
+      const response = await fetch(url, { cache: "no-store" });
+      const latency = Math.round(performance.now() - started);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      return { data, latency };
+    }
+
+    async function checkFastAPI() {
+      setBadge("badge-fastapi", "loading", "Checking");
+      setBadge("badge-postgres", "loading", "Checking");
+      setBadge("badge-mongo", "loading", "Checking");
+
+      try {
+        const { data, latency } = await fetchJson(ENDPOINTS.fastapi);
+        const pg = data.databases?.postgres || {};
+        const mongo = data.databases?.mongodb || {};
+        const pgOk = pg.connection === "connected";
+        const mongoOk = mongo.connection === "connected";
+
+        state.fastapi = true;
+        state.postgres = pgOk;
+        state.mongo = mongoOk;
+
+        setBadge("badge-fastapi", "ok", "Online");
+        setBadge("badge-postgres", pgOk ? "ok" : "err", pgOk ? "Connected" : "Error");
+        setBadge("badge-mongo", mongoOk ? "ok" : "err", mongoOk ? "Connected" : "Error");
+
+        document.getElementById("fastapi-pg").textContent = pg.connection || "unknown";
+        document.getElementById("fastapi-mongo").textContent = mongo.connection || "unknown";
+        document.getElementById("pg-host").textContent = pg.host || "postgres_db";
+        document.getElementById("pg-port").textContent = pg.port || 5432;
+        document.getElementById("pg-db").textContent = pg.database || "—";
+        document.getElementById("pg-conn").textContent = pg.connection || "—";
+
+        document.getElementById("mongo-host").textContent = mongo.host || "mongo_db";
+        document.getElementById("mongo-port").textContent = mongo.port || 27017;
+        document.getElementById("mongo-auth").textContent = mongo.auth_source || "admin";
+        document.getElementById("mongo-conn").textContent = mongo.connection || "—";
+
+        document.getElementById("raw-fastapi").textContent = JSON.stringify(data, null, 2);
+        document.getElementById("latency-fastapi").textContent = `${latency} ms`;
+      } catch (err) {
+        state.fastapi = false;
+        state.postgres = false;
+        state.mongo = false;
+
+        setBadge("badge-fastapi", "err", "Offline");
+        setBadge("badge-postgres", "err", "Unreachable");
+        setBadge("badge-mongo", "err", "Unreachable");
+        document.getElementById("fastapi-pg").textContent = "unreachable";
+        document.getElementById("fastapi-mongo").textContent = "unreachable";
+        document.getElementById("pg-conn").textContent = "unreachable";
+        document.getElementById("mongo-conn").textContent = "unreachable";
+        document.getElementById("raw-fastapi").textContent = `Request failed: ${err.message}`;
+        document.getElementById("latency-fastapi").textContent = "failed";
+      }
+
+      updateSummary();
+    }
+
+    async function checkExpress() {
+      setBadge("badge-express", "loading", "Checking");
+      try {
+        const { data, latency } = await fetchJson(ENDPOINTS.express);
+        state.express = data.status === "ok";
+        setBadge("badge-express", state.express ? "ok" : "err", state.express ? "Online" : "Error");
+
+        const internal = data.internal_connectivity || {};
+        document.getElementById("express-fastapi").textContent = internal.fastapi_service || "—";
+        document.getElementById("express-php").textContent = internal.php_service || "—";
+        document.getElementById("raw-express").textContent = JSON.stringify(data, null, 2);
+        document.getElementById("latency-express").textContent = `${latency} ms`;
+      } catch (err) {
+        state.express = false;
+        setBadge("badge-express", "err", "Offline");
+        document.getElementById("express-fastapi").textContent = "unreachable";
+        document.getElementById("express-php").textContent = "unreachable";
+        document.getElementById("raw-express").textContent = `Request failed: ${err.message}`;
+        document.getElementById("latency-express").textContent = "failed";
+      }
+
+      updateSummary();
+    }
+
+    async function checkPHP() {
+      setBadge("badge-php", "loading", "Checking");
+      try {
+        const { data, latency } = await fetchJson(ENDPOINTS.php);
+        state.php = data.status === "ok";
+        setBadge("badge-php", state.php ? "ok" : "err", state.php ? "Online" : "Error");
+        document.getElementById("php-version").textContent = data.php_version || "—";
+        document.getElementById("php-network").textContent = data.network || "app-network";
+        document.getElementById("raw-php").textContent = JSON.stringify(data, null, 2);
+        document.getElementById("latency-php").textContent = `${latency} ms`;
+      } catch (err) {
+        state.php = false;
+        setBadge("badge-php", "err", "Offline");
+        document.getElementById("php-version").textContent = "—";
+        document.getElementById("php-network").textContent = "—";
+        document.getElementById("raw-php").textContent = `Request failed: ${err.message}`;
+        document.getElementById("latency-php").textContent = "failed";
+      }
+
+      updateSummary();
+    }
+
+    async function checkAll() {
+      setBadge("overall-badge", "loading", "Checking stack...");
+      await Promise.all([checkFastAPI(), checkExpress(), checkPHP()]);
+    }
+
+    document.getElementById("refresh-all-btn").addEventListener("click", checkAll);
+    window.addEventListener("DOMContentLoaded", checkAll);
+  </script>
+</body>
+</html>
