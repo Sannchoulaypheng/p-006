@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>P-009 Network Status Dashboard | Frontend · Backend · Database</title>
+  <title>P-009 Network &amp; CRUD Dashboard | Frontend · Backend · Database</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -19,6 +19,7 @@
       --amber: #f59e0b;
       --amber-bg: rgba(245, 158, 11, 0.14);
       --accent: #38bdf8;
+      --danger: #dc2626;
     }
 
     * {
@@ -37,7 +38,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
     }
 
@@ -47,7 +48,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.5rem;
     }
 
     .title-group h1 {
@@ -58,7 +59,7 @@
 
     .title-group p {
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       margin-top: 0.25rem;
     }
 
@@ -115,8 +116,8 @@
       background: var(--accent);
       color: #082f49;
       font-weight: 600;
-      font-size: 0.88rem;
-      padding: 0.5rem 1rem;
+      font-size: 0.86rem;
+      padding: 0.48rem 0.95rem;
       border-radius: 8px;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
@@ -127,8 +128,25 @@
     }
 
     button.secondary {
-      background: var(--surface);
+      background: var(--surface-alt);
       color: var(--text);
+    }
+
+    button.success {
+      background: var(--green);
+      color: #052e16;
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    button.sm {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
     }
 
     .flow-banner {
@@ -149,7 +167,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.65rem;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
     }
 
@@ -209,6 +227,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -261,7 +280,7 @@
       font-size: 0.78rem;
       color: #cbd5e1;
       overflow-x: auto;
-      max-height: 190px;
+      max-height: 185px;
     }
 
     .card-actions {
@@ -270,12 +289,127 @@
       align-items: center;
       margin-top: auto;
       padding-top: 0.25rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
     .latency {
       font-size: 0.8rem;
       color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* CRUD Panel Styles */
+    .crud-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .crud-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .crud-message {
+      font-size: 0.85rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      display: none;
+    }
+
+    .crud-message.show {
+      display: block;
+    }
+
+    .crud-message.ok {
+      color: var(--green);
+      background: var(--green-bg);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .crud-message.err {
+      color: var(--red);
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
     }
 
     footer {
@@ -290,7 +424,7 @@
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>Docker Multi-Service Network Dashboard</h1>
+        <h1>Docker Multi-Service Network &amp; CRUD Dashboard</h1>
         <p>P-007 (Database) · P-008 (Backend) · P-009 (Frontend ↔ Backend ↔ Database on <code>app-network</code>)</p>
       </div>
       <div class="controls">
@@ -303,7 +437,7 @@
       <div class="flow-steps">
         <span class="flow-node">
           <span class="dot" style="color: var(--green);"></span>
-          Frontend (Nginx :8082)
+          <span id="flow-frontend-label">Frontend (Nginx :8200)</span>
         </span>
         <span class="arrow">→</span>
         <span id="flow-backends" class="flow-node">
@@ -319,13 +453,62 @@
       <span id="last-updated" class="timestamp">Last checked: —</span>
     </section>
 
+    <div class="section-title">Users CRUD Pipeline (Frontend → FastAPI → PostgreSQL &amp; MongoDB)</div>
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">PostgreSQL Users Manager</div>
+          <div id="crud-endpoint-label" class="card-sub">POST / GET / PUT / DELETE → http://localhost:8000/users</div>
+        </div>
+        <div class="form-buttons">
+          <button id="init-db-btn" class="success" type="button">Init DB (/init-db)</button>
+          <button id="reload-users-btn" class="secondary" type="button">Reload Users</button>
+        </div>
+      </div>
+
+      <form id="user-form" class="crud-form">
+        <div class="field">
+          <label for="username-input">Username</label>
+          <input id="username-input" type="text" maxlength="50" placeholder="e.g. laypheng" required />
+        </div>
+        <div class="field">
+          <label for="password-input">Password</label>
+          <input id="password-input" type="text" maxlength="50" placeholder="e.g. 123456" required />
+        </div>
+        <div class="form-buttons">
+          <button id="submit-user-btn" type="submit">Create User</button>
+          <button id="cancel-edit-btn" class="secondary" type="button" style="display: none;">Cancel</button>
+        </div>
+      </form>
+
+      <div id="crud-message" class="crud-message" role="status"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 80px;">ID</th>
+              <th>Username</th>
+              <th>Password</th>
+              <th style="width: 170px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr>
+              <td colspan="4" style="color: var(--muted);">Loading users from PostgreSQL...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <div class="section-title">Backend Services (app-network)</div>
     <section class="grid">
       <article class="card" id="card-fastapi">
         <div class="card-header">
           <div>
             <div class="card-title">FastAPI Service</div>
-            <div class="card-sub">http://localhost:8000/health</div>
+            <div id="url-fastapi" class="card-sub">http://localhost:8000</div>
           </div>
           <span id="badge-fastapi" class="pill loading"><span class="dot"></span>Checking</span>
         </div>
@@ -345,7 +528,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Express Service</div>
-            <div class="card-sub">http://localhost:3000</div>
+            <div id="url-express" class="card-sub">http://localhost:3000</div>
           </div>
           <span id="badge-express" class="pill loading"><span class="dot"></span>Checking</span>
         </div>
@@ -365,7 +548,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">PHP Service</div>
-            <div class="card-sub">http://localhost:8081</div>
+            <div id="url-php" class="card-sub">http://localhost:8081</div>
           </div>
           <span id="badge-php" class="pill loading"><span class="dot"></span>Checking</span>
         </div>
@@ -412,21 +595,30 @@
           <div class="meta-row"><span class="meta-key">Host</span><span id="mongo-host" class="meta-val">mongo_db</span></div>
           <div class="meta-row"><span class="meta-key">Port</span><span id="mongo-port" class="meta-val">27017</span></div>
           <div class="meta-row"><span class="meta-key">Auth Source</span><span id="mongo-auth" class="meta-val">admin</span></div>
+          <div class="meta-row"><span class="meta-key">Collections</span><span id="mongo-collections" class="meta-val">—</span></div>
           <div class="meta-row"><span class="meta-key">Connection</span><span id="mongo-conn" class="meta-val">—</span></div>
         </div>
       </article>
     </section>
 
-    <footer>
-      Served by <code>frontend_service</code> (Nginx) on port <code>8082</code> · Bridge Network: <code>app-network</code>
+    <footer id="footer-info">
+      Served by <code>frontend_service</code> (Nginx) on port <code>8200</code> · Bridge Network: <code>app-network</code>
     </footer>
   </div>
 
   <script>
+    const API_HOST = window.location.hostname || "localhost";
+    const FRONTEND_PORT = window.location.port || "8200";
+    const FASTAPI_BASE = `http://${API_HOST}:8000`;
+    const EXPRESS_BASE = `http://${API_HOST}:3000`;
+    const PHP_BASE = `http://${API_HOST}:8081`;
+
     const ENDPOINTS = {
-      fastapi: "http://localhost:8000/health",
-      express: "http://localhost:3000/",
-      php: "http://localhost:8081/",
+      fastapi: `${FASTAPI_BASE}/`,
+      initDb: `${FASTAPI_BASE}/init-db`,
+      users: `${FASTAPI_BASE}/users`,
+      express: `${EXPRESS_BASE}/`,
+      php: `${PHP_BASE}/`,
     };
 
     const state = {
@@ -436,6 +628,29 @@
       postgres: false,
       mongo: false,
     };
+
+    let editingUserId = null;
+
+    function applyDynamicLabels() {
+      document.getElementById("flow-frontend-label").textContent =
+        `Frontend (Nginx ${API_HOST}:${FRONTEND_PORT})`;
+      document.getElementById("url-fastapi").textContent = FASTAPI_BASE;
+      document.getElementById("url-express").textContent = EXPRESS_BASE;
+      document.getElementById("url-php").textContent = PHP_BASE;
+      document.getElementById("crud-endpoint-label").textContent =
+        `POST / GET / PUT / DELETE → ${ENDPOINTS.users}`;
+      document.getElementById("footer-info").innerHTML =
+        `Served by <code>frontend_service</code> (Nginx) at <code>http://${API_HOST}:${FRONTEND_PORT}</code> · Bridge Network: <code>app-network</code>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function setBadge(id, status, label) {
       const el = document.getElementById(id);
@@ -453,6 +668,12 @@
       }
     }
 
+    function showCrudMessage(text, type = "ok") {
+      const el = document.getElementById("crud-message");
+      el.textContent = text;
+      el.className = `crud-message show ${type}`;
+    }
+
     function updateSummary() {
       const backendsOk = state.fastapi && state.express && state.php;
       const databasesOk = state.postgres && state.mongo;
@@ -465,7 +686,7 @@
         setBadge("overall-badge", "ok", "All 6 Services Healthy");
       } else {
         const upCount = [
-          true, // frontend is serving this page
+          true,
           state.fastapi,
           state.express,
           state.php,
@@ -479,14 +700,20 @@
         "Last checked: " + new Date().toLocaleTimeString();
     }
 
-    async function fetchJson(url) {
+    async function fetchJson(url, options = {}) {
       const started = performance.now();
-      const response = await fetch(url, { cache: "no-store" });
+      const response = await fetch(url, { cache: "no-store", ...options });
       const latency = Math.round(performance.now() - started);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (_) {
+        data = null;
       }
-      const data = await response.json();
+      if (!response.ok) {
+        const detail = data?.detail || `HTTP ${response.status}`;
+        throw new Error(detail);
+      }
       return { data, latency };
     }
 
@@ -589,13 +816,147 @@
       updateSummary();
     }
 
+    function resetEditMode() {
+      editingUserId = null;
+      document.getElementById("username-input").value = "";
+      document.getElementById("password-input").value = "";
+      document.getElementById("submit-user-btn").textContent = "Create User";
+      document.getElementById("cancel-edit-btn").style.display = "none";
+    }
+
+    function startEditUser(id, username, password) {
+      editingUserId = id;
+      document.getElementById("username-input").value = username;
+      document.getElementById("password-input").value = password;
+      document.getElementById("submit-user-btn").textContent = `Update User #${id}`;
+      document.getElementById("cancel-edit-btn").style.display = "inline-block";
+      document.getElementById("username-input").focus();
+    }
+
+    function renderUsers(users) {
+      const tbody = document.getElementById("users-tbody");
+      if (!users || users.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="4" style="color: var(--muted);">No users found yet. Click <strong>Init DB (/init-db)</strong> or create a user above.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = users
+        .map((u) => {
+          const safeUser = escapeHtml(u.username);
+          const safePass = escapeHtml(u.password);
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(u.id)}</td>
+              <td class="mono">${safeUser}</td>
+              <td class="mono">${safePass}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="secondary sm" type="button" data-action="edit" data-id="${escapeHtml(u.id)}" data-username="${safeUser}" data-password="${safePass}">Edit</button>
+                  <button class="danger sm" type="button" data-action="delete" data-id="${escapeHtml(u.id)}">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadUsers() {
+      try {
+        const { data } = await fetchJson(ENDPOINTS.users);
+        const users = Array.isArray(data) ? data : data.users || [];
+        renderUsers(users);
+      } catch (err) {
+        document.getElementById("users-tbody").innerHTML =
+          `<tr><td colspan="4" style="color: var(--red);">Failed to load users: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function handleInitDb() {
+      try {
+        const { data } = await fetchJson(ENDPOINTS.initDb, { method: "POST" });
+        const collections = data.mongodb?.collections || [];
+        document.getElementById("mongo-collections").textContent =
+          collections.length ? collections.join(", ") : "none";
+        const users = data.postgres?.users || [];
+        renderUsers(users);
+        showCrudMessage(
+          `Database initialized: ${users.length} PostgreSQL user(s), MongoDB collections: [${collections.join(", ")}]`,
+          "ok"
+        );
+      } catch (err) {
+        showCrudMessage(`Init DB failed: ${err.message}`, "err");
+      }
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      const username = document.getElementById("username-input").value.trim();
+      const password = document.getElementById("password-input").value;
+      if (!username || !password) return;
+
+      try {
+        if (editingUserId !== null) {
+          const { data } = await fetchJson(`${ENDPOINTS.users}/${editingUserId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          showCrudMessage(`Updated user #${data.user.id} (${data.user.username})`, "ok");
+        } else {
+          const { data } = await fetchJson(ENDPOINTS.users, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          showCrudMessage(`Created user #${data.user.id} (${data.user.username})`, "ok");
+        }
+        resetEditMode();
+        await loadUsers();
+      } catch (err) {
+        showCrudMessage(`Save failed: ${err.message}`, "err");
+      }
+    }
+
+    async function handleDeleteUser(id) {
+      try {
+        await fetchJson(`${ENDPOINTS.users}/${id}`, { method: "DELETE" });
+        if (editingUserId === id) resetEditMode();
+        showCrudMessage(`Deleted user #${id}`, "ok");
+        await loadUsers();
+      } catch (err) {
+        showCrudMessage(`Delete failed: ${err.message}`, "err");
+      }
+    }
+
     async function checkAll() {
       setBadge("overall-badge", "loading", "Checking stack...");
-      await Promise.all([checkFastAPI(), checkExpress(), checkPHP()]);
+      await Promise.all([checkFastAPI(), checkExpress(), checkPHP(), loadUsers()]);
     }
 
     document.getElementById("refresh-all-btn").addEventListener("click", checkAll);
-    window.addEventListener("DOMContentLoaded", checkAll);
+    document.getElementById("init-db-btn").addEventListener("click", handleInitDb);
+    document.getElementById("reload-users-btn").addEventListener("click", loadUsers);
+    document.getElementById("user-form").addEventListener("submit", handleFormSubmit);
+    document.getElementById("cancel-edit-btn").addEventListener("click", resetEditMode);
+
+    document.getElementById("users-tbody").addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = Number(btn.dataset.id);
+      if (action === "edit") {
+        startEditUser(id, btn.dataset.username, btn.dataset.password);
+      } else if (action === "delete") {
+        handleDeleteUser(id);
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyDynamicLabels();
+      checkAll();
+    });
   </script>
 </body>
 </html>

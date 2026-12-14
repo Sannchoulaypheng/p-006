@@ -1,3 +1,5 @@
 fastapi[standard]
+asyncpg
 psycopg2-binary
 pymongo
+python-dotenv

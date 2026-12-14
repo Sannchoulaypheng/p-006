@@ -89,7 +89,7 @@ services:
     container_name: frontend_service
     restart: unless-stopped
     ports:
-      - "8082:80"
+      - "8200:80"
     depends_on:
       - fastapi_service
       - express_service
